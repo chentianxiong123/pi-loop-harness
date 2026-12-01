@@ -27,3 +27,9 @@ make -C framework run
 前端克隆相关代码、脚本和模板已从本仓库移除，独立仓库为：
 
 - <https://github.com/chentianxiong123/webclone-skill>
+
+## 知识库
+
+MemoryNote 知识库相关内容也已从本仓库移除，独立仓库为：
+
+- <https://github.com/chentianxiong123/MemoryNote>

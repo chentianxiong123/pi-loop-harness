@@ -34,7 +34,7 @@ const ROLE_SPECS = [
   { name: "implementer", label: "实现", stage: "implement", status: "existing", writesCode: true, output: "提交 + 卡片（worktree）", desc: "在隔离 worktree 写代码，回归自检，永不合并" },
   { name: "reviewer", label: "复测", stage: "retest", status: "existing", writesCode: false, output: "VERDICT PASS/FAIL JSON", desc: "对原始需求逐条审 diff，无来源改动直接拒" },
   { name: "merger", label: "合流", stage: "merge", status: "new", writesCode: true, output: "main 合并 + smoke", desc: "PASS 才合回主线，合后跑 smoke，唯一能写 main 的角色" },
-  { name: "finish", label: "结账", stage: "done", status: "future", writesCode: false, output: "教训知识入库", desc: "结账本 → 教训写入项目知识库（memorynote，后续工位）" },
+  { name: "finish", label: "结账", stage: "done", status: "future", writesCode: false, output: "run 结账", desc: "结账本 → 标记 done，整理本次 run 的 artifacts 与 events" },
 ] as const;
 
 const ROLE_TOOLS: Record<string, string[]> = {

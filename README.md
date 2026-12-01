@@ -27,3 +27,9 @@ The development flow is driven by the `.pi` skills:
 The website cloning tooling has been removed from this repository and lives independently at:
 
 - https://github.com/chentianxiong123/webclone-skill
+
+## Knowledge base
+
+The MemoryNote knowledge base tooling has also been removed from this repository and lives independently at:
+
+- https://github.com/chentianxiong123/MemoryNote
