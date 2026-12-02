@@ -6,8 +6,8 @@ Pi Loop second-development base: `.pi` development workflow plus a Go applicatio
 
 - `framework/` — Go / htmx / SQLite application template
 - `framework/.pi/` — Loop skills, agents, run-state ledger, permission gate, subagent tooling
-- `apps/pi-web` — optional Web UI for Pi sessions and Loop state
-- `docs/` — architecture and workflow notes
+- `docs/` — architecture, workflow, and ported pi-web design references
+- `docs/pi-web-reference.md` — Pi Web Loop visualization/runner patterns kept after removing `apps/pi-web`
 
 ## Quick start
 

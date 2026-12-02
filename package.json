@@ -8,10 +8,6 @@
     "framework:build": "make -C framework build",
     "framework:run": "make -C framework run",
     "framework:test": "make -C framework test",
-    "framework:vet": "make -C framework vet",
-    "web:dev": "pnpm --filter @agegr/pi-web dev",
-    "web:build": "pnpm --filter @agegr/pi-web build",
-    "web:test": "pnpm --filter @agegr/pi-web test",
-    "web:lint": "pnpm --filter @agegr/pi-web lint"
+    "framework:vet": "make -C framework vet"
   }
 }

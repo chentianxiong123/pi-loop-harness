@@ -6,8 +6,8 @@ Pi Loop 二开基座：`.pi/` 开发流程层 + Go 应用框架模板。
 
 - `framework/` — Go / htmx / SQLite 应用模板
 - `framework/.pi/` — Loop skills、agents、run-state 账本、权限门、subagent 工具
-- `apps/pi-web` — 可选的 Pi Session / Loop 状态 Web 控制台
-- `docs/` — 架构与流程文档
+- `docs/` — 架构、流程，以及 pi-web 删除后保留的设计参考
+- `docs/pi-web-reference.md` — 删除 `apps/pi-web` 前保留的 Loop 可视化/runner 设计
 
 ## 快速开始
 
