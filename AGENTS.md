@@ -1,7 +1,7 @@
 # AGENTS.md — pi-loop-harness（二开基座模板）
 
 这是一个**二开基座模板**。克隆后，把 Pi 的项目目录指向本仓库即可。
-`framework/` 的 Go 骨架（business/infra/glue）是你的业务代码起点；`.pi/` 里的
+`framework/` 的 React + Go + SQLite 骨架是你的业务代码起点；`.pi/` 里的
 skills + 扩展是开发流程层，随仓库就位，信任一次后用 `/skill:name` 直接调用。
 
 ## 开发流程（8 步；总入口是 0-loop-dispatcher，bug 入口是 bug-triage）
@@ -59,7 +59,7 @@ skills + 扩展是开发流程层，随仓库就位，信任一次后用 `/skill
 ## 约定
 
 - 端口 8100；三层 business/infra/glue；契约在 `glue/interfaces/`（task-slice 生成，**冻结只读**）。
-- **技术栈规则**：`framework/RULES.md`（Go/htmx/SQLite 唯一权威源）。所有写代码的 Agent/skill（investigator/implementer/reviewer、环节 2–7）动手前必须先读它。修改只改这一个文件（维护说明见该文件文末《如何维护》）。
+- **技术栈规则**：`framework/RULES.md`（React + Go + SQLite 唯一权威源）。所有写代码的 Agent/skill（investigator/implementer/reviewer、环节 2–7）动手前必须先读它。修改只改这一个文件（维护说明见该文件文末《如何维护》）。
 - `.worktrees/` 是 implementer 临时工作树，已被 gitignore。
 - 制品目录：`.pi/plan/` `.pi/feasibility/` `.pi/spec/` `.pi/tasks/` `.pi/smoke/`。账本在 `.pi/runs/`（gitignore）。
 - 信任：首次 `pi` 在仓库内运行会请求信任项目文件（或加 `-a` 一次），之后自动加载 `.pi/`。

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.8.0",
-  "description": "Pi Loop harness: .pi development workflow plus Go application framework template",
+  "description": "Pi Loop harness: .pi development workflow plus React, Go, and SQLite application template",
   "scripts": {
     "framework:build": "make -C framework build",
     "framework:run": "make -C framework run",

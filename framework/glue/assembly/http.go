@@ -1,10 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"database/sql"
-	"html/template"
+	"encoding/json"
+	"errors"
+	"io"
+	"log"
 	"net/http"
-	"strconv"
 	"time"
 
 	"pi-loop-harness/framework/business/hello"
@@ -13,104 +16,143 @@ import (
 	"pi-loop-harness/framework/infra/web"
 )
 
-// greetHandler 把业务函数 Greet 暴露成 HTTP 端点。
-// 纯胶水：取数（Store 契约）→ 调业务函数 → 渲染模板。
+const maxJSONBody = 1 << 20
+
+// greetHandler exposes greeting and counter capabilities as a JSON API.
 type greetHandler struct {
-	tmpl *template.Template
-	s    infra.Store
+	s infra.Store
 }
 
-func (h *greetHandler) home(w http.ResponseWriter, r *http.Request) {
+type greetingResponse struct {
+	Title   string `json:"title"`
+	Message string `json:"message"`
+	Count   int    `json:"count"`
+}
+
+func (h *greetHandler) greet(w http.ResponseWriter, r *http.Request) {
 	count, err := h.s.Count(r.Context())
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		writeAPIError(w, http.StatusInternalServerError, "could not read greeting count")
 		return
 	}
-	data := hello.Greet(hello.GreetInput{Name: "Hello, Framework", Count: count})
-	if err := h.tmpl.ExecuteTemplate(w, "hello.html", data); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-	}
+	g := hello.Greet(hello.GreetInput{Name: "Hello, Framework", Count: count})
+	writeJSON(w, http.StatusOK, greetingResponse{Title: g.Title, Message: g.Message, Count: count})
 }
 
 func (h *greetHandler) greetOnce(w http.ResponseWriter, r *http.Request) {
 	count, err := h.s.Incr(r.Context())
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		writeAPIError(w, http.StatusInternalServerError, "could not update greeting count")
 		return
 	}
-	data := hello.Greet(hello.GreetInput{Name: "循环问候", Count: count})
-	if err := h.tmpl.ExecuteTemplate(w, "greeting.html", data); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-	}
+	g := hello.Greet(hello.GreetInput{Name: "Hello, Framework", Count: count})
+	writeJSON(w, http.StatusOK, greetingResponse{Title: g.Title, Message: g.Message, Count: count})
 }
 
 func (h *greetHandler) count(w http.ResponseWriter, r *http.Request) {
 	count, err := h.s.Count(r.Context())
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		writeAPIError(w, http.StatusInternalServerError, "could not read greeting count")
 		return
 	}
-	w.Header().Set("Content-Type", "text/plain")
-	w.Write([]byte(strconv.Itoa(count)))
+	writeJSON(w, http.StatusOK, struct {
+		Count int `json:"count"`
+	}{Count: count})
 }
 
-// msgwallHandler 留言板：表单 POST → 业务校验 → 持久化 → htmx 局部刷新列表。
+// msgwallHandler exposes message list and creation endpoints as JSON.
 type msgwallHandler struct {
-	tmpl *template.Template
-	s    infra.Store
+	s infra.Store
 }
 
-func (h *msgwallHandler) MsgwallPage(w http.ResponseWriter, r *http.Request) {
-	msgs, err := h.s.ListMessages(r.Context(), 50)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	data := struct {
-		Title string
-		Lines []msgwall.Line
-	}{Title: "留言板 · 全栈 Hello World", Lines: msgwall.Lines(msgs)}
-	if err := h.tmpl.ExecuteTemplate(w, "msgwall.html", data); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-	}
+type createMessageRequest struct {
+	Author string `json:"author"`
+	Body   string `json:"body"`
 }
 
-// MsgwallSubmit 处理表单提交：POST → 业务 New（校验）→ 持久化 → 渲染列表片段。
-// htmx 端 hx-post + hx-target => 返回的片段原地替换列表。
-func (h *msgwallHandler) MsgwallSubmit(w http.ResponseWriter, r *http.Request) {
-	if err := r.ParseForm(); err != nil {
-		http.Error(w, "bad form", http.StatusBadRequest)
-		return
-	}
-	m, err := msgwall.New(r.FormValue("author"), r.FormValue("body"), time.Now())
+func (h *msgwallHandler) list(w http.ResponseWriter, r *http.Request) {
+	messages, err := h.s.ListMessages(r.Context(), 50)
 	if err != nil {
-		// htmx 对 4xx/5xx 默认不 swap 片段，故用 200 + HX-Retarget 把错误就地渲染。
-		w.Header().Set("HX-Retarget", "#msg-error")
-		_ = h.tmpl.ExecuteTemplate(w, "msg-error.html", struct {
-			Error string
-		}{err.Error()})
+		writeAPIError(w, http.StatusInternalServerError, "could not load messages")
 		return
 	}
-	if _, err := h.s.CreateMessage(r.Context(), m.Author, m.Body); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
+	if messages == nil {
+		messages = []msgwall.Message{}
 	}
-	msgs, err := h.s.ListMessages(r.Context(), 50)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	_ = h.tmpl.ExecuteTemplate(w, "msg-list.html", struct{ Lines []msgwall.Line }{Lines: msgwall.Lines(msgs)})
+	writeJSON(w, http.StatusOK, struct {
+		Messages []msgwall.Message `json:"messages"`
+	}{Messages: messages})
 }
 
-// registerRoutes 组装 Http 接口：把业务能力暴露成端点。
+func (h *msgwallHandler) create(w http.ResponseWriter, r *http.Request) {
+	var input createMessageRequest
+	if err := decodeJSON(w, r, &input); err != nil {
+		writeAPIError(w, http.StatusBadRequest, "invalid JSON request body")
+		return
+	}
+	message, err := msgwall.New(input.Author, input.Body, time.Now())
+	if err != nil {
+		writeAPIError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	created, err := h.s.CreateMessage(r.Context(), message.Author, message.Body)
+	if err != nil {
+		writeAPIError(w, http.StatusInternalServerError, "could not save message")
+		return
+	}
+	writeJSON(w, http.StatusCreated, created)
+}
+
+func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
+	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxJSONBody))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(dst); err != nil {
+		return err
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); !errors.Is(err, io.EOF) {
+		if err == nil {
+			return errors.New("multiple JSON values")
+		}
+		return err
+	}
+	return nil
+}
+
+func writeJSON(w http.ResponseWriter, status int, value any) {
+	var body bytes.Buffer
+	if err := json.NewEncoder(&body).Encode(value); err != nil {
+		log.Printf("encode JSON response: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	_, _ = w.Write(body.Bytes())
+}
+
+func writeAPIError(w http.ResponseWriter, status int, message string) {
+	writeJSON(w, status, struct {
+		Error string `json:"error"`
+	}{Error: message})
+}
+
+func apiNotFound(w http.ResponseWriter, r *http.Request) {
+	writeAPIError(w, http.StatusNotFound, "API endpoint not found")
+}
+
+// registerRoutes connects business capabilities, the JSON API, and the React app.
 func registerRoutes(mux *http.ServeMux, db *sql.DB) {
-	h := &greetHandler{tmpl: web.MustTemplates(), s: &processor{db: db}}
-	mw := &msgwallHandler{tmpl: web.MustTemplates(), s: &processor{db: db}}
-	mux.HandleFunc("/", h.home)
-	mux.HandleFunc("/api/greet", h.greetOnce)
-	mux.HandleFunc("/api/count", h.count)
+	store := &processor{db: db}
+	greetings := &greetHandler{s: store}
+	messages := &msgwallHandler{s: store}
 
-	mux.HandleFunc("/msgwall", mw.MsgwallPage)
-	mux.HandleFunc("/msgwall/new", mw.MsgwallSubmit)
+	mux.HandleFunc("GET /api/greet", greetings.greet)
+	mux.HandleFunc("POST /api/greet", greetings.greetOnce)
+	mux.HandleFunc("GET /api/count", greetings.count)
+	mux.HandleFunc("GET /api/messages", messages.list)
+	mux.HandleFunc("POST /api/messages", messages.create)
+	mux.HandleFunc("/api", apiNotFound)
+	mux.HandleFunc("/api/", apiNotFound)
+	mux.Handle("/", web.Handler())
 }

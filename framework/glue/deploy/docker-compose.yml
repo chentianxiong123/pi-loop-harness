@@ -1,12 +1,14 @@
+name: ${COMPOSE_PROJECT_NAME:-framework}
+
 services:
-  harnessd:
+  framework:
     build:
-      context: .
+      context: ../..
       dockerfile: glue/deploy/Dockerfile
     ports:
-      - "8100:8100"
+      - "${FRAMEWORK_PORT:-8100}:8100"
     environment:
-      - HARNESSD_ADDR=:8100
-    restart: unless-stopped
+      HARNESSD_ADDR: :8100
+      HARNESSD_DB: /app/data/harnessd.db
     volumes:
-      - ./data:/app/data
+      - ../../data:/app/data

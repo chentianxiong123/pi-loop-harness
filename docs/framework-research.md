@@ -200,56 +200,54 @@ Controller extends BaseController，继承 `startPage/getDataTable/toAjax` 等�
 
 ---
 
-## 四、映射到应用模板（设计启示）
+## 四、映射到当前应用模板（设计启示）
 
-### 4.1 我们与若依的差异
+### 4.1 当前默认栈
 
-| 维度 | 若依 | 我们 |
+| 维度 | 当前选择 | 说明 |
 |------|------|------|
-| 前端 | Vue + Element（前后端分离）| **HTMX + daisyUI**（SSR，零 npm）|
-| 数据库 | MySQL + Redis | **SQLite**（嵌入式，零运维）|
-| 定位 | 通用后台管理系统 | Loop 引擎的**工程底座** + 通用管理能力 |
-| 核心差异点 | 代码生成器 + RBAC | 代码生成器 + RBAC + **AI 引擎入驻** |
+| 前端 | **React + TypeScript + Vite** | React 做 UI 与交互；Vite 提供开发服务器和生产构建 |
+| 后端 | **Go + 标准库 `net/http`** | 同源 JSON API；默认不引入大型 Web 框架 |
+| 数据库 | **SQLite** | 每个并行 worktree/开发容器使用独立文件 |
+| SQL | `database/sql` + 参数化 SQL | 不默认引入 ORM；需要时按真实需求选工具 |
+| 静态资源 | Vite 构建后由 Go `embed` 提供 | 单 Go 服务入口；React 是构建期工具，不是服务器运行时 |
+| 开发隔离 | Git worktree + Docker | Docker 隔离并行开发依赖和环境，不决定生产拓扑 |
 
-### 4.2 借鉴点（要保留的若依/SpringBoot 能力）
+### 4.2 可借鉴的能力（不是预装模块清单）
 
-1. **模块化结构**：admin / common / framework / system / generator / loop 分层
-2. **自动配置思想**：Go 用 `init()` + 接口注册 or 显式组装，可选"条件装配"（配置开关决定加载哪套能力）
-3. **RBAC**：User/Role/Menu/API 权限（SQLite 5 表）
-4. **代码生成器**：SQLite 表元数据（`PRAGMA table_info`）→ `text/template` → 全套 CRUD + HTMX 页面
-5. **监控/日志/统一异常**：slog + panic recovery 中间件 + `/healthz` + 运行诊断
-6. **配置体系**：YAML + viper，profile 用 `-env=dev/prod`
+1. **模块化思路**：参考 admin / common / system / generator 等边界，但先按真实领域拆分，不预建空模块。
+2. **显式组装**：Go 使用清晰的 main 与路由组装；不为“自动配置”而加入隐式注册。
+3. **权限能力**：只有产品需求出现后，再设计用户、角色、菜单/API 权限模型。
+4. **元数据与生成器**：可研究 SQLite `PRAGMA table_info`，但不默认生成 CRUD 或固定 UI。
+5. **日志与诊断**：优先标准库 `slog`、健康端点和可观察错误；按需补配置库。
 
-### 4.3 我们自有的差异化（若依没有的）
+### 4.3 设计边界
 
-| 能力 | 说明 |
-|------|------|
-| **Loop 引擎入驻** | 项目框架的最终用户是 AI loop，不是人点后台 |
-| **Spec 驱动** | 代码生成器升级为"Spec → 生成"，而非"建表 → 生成" |
-| **约束工程接口** | 框架层预留工具门禁/输出契约/上下文锁的对接位 |
-| **单一二进制** | Go + 嵌入式 SQLite + HTMX 静态资源 `embed`，零依赖部署 |
+- **Loop 引擎入驻**：项目框架服务于 AI 开发流程，不意味着预装业务后台。
+- **Spec 驱动**：Spec 是需求与验收依据，不把所有项目约束成固定业务模块。
+- **保持默认轻量**：不默认装 RBAC、JWT、ORM、UI 组件库、代码生成器或多套前端框架。
+- **可按项目演进**：当并发写入、多个服务实例或团队运维要求确实出现时，才评估 PostgreSQL 等替代方案。
 
-### 4.4 技术栈定版（承接蓝图）
+### 4.4 技术栈定版
 
+```text
+前端   ：React + TypeScript + Vite
+后端   ：Go + net/http + encoding/json
+存储   ：SQLite + database/sql + modernc.org/sqlite
+接口   ：同源 /api/* JSON API
+依赖   ：按需求加入；默认不用 ORM 和 UI 组件框架
+构建   ：pnpm 负责 React 构建，Makefile 串接前后端构建与 Go 测试
+开发隔离：每个并行 worktree/容器使用独立依赖、端口和 SQLite 文件
 ```
-Web    ：Go 标准库 net/http（或 gin）+ templ + HTMX 2.x + daisyUI（CDN）+ SSE
-数据   ：SQLite（现代cgo 驱动 或 modernc.org 纯 Go）
-ORM    ：GORM（对齐 Go 生态惯例）或 sqlc（更显式，符合"反魔法"）
-权限   ：JWT + 自研轻 RBAC（5 表，SQLite）或 Casbin
-配置   ：viper + YAML，多环境 profile
-日志   ：slog（标准库）
-生成器 ：PRAGMA 元数据扫描 + text/template → CRUD + HTMX 页面
-构建   ：Makefile
-```
+
+> 早期方案已由当前 React + Go + SQLite 默认模板取代；唯一技术权威是 `framework/RULES.md`。
 
 ---
 
 ## 五、结论
 
-- **"若依感"要保留**：模块分层、RBAC（5 表）、代码生成器（含"按列名推断行为"方法论）、监控日志、开箱即用。
-- **生成器可复刻的核心 = 两件事**：① 元数据驱动（扫描 DB → GenTable/GenTableColumn）；② **命名约定推断**（列名后缀 → 类型/控件/查询方式）→ 模板渲染全套 CRUD。
-- **"若依感"要替换**：Vue→HTMX、MySQL→SQLite（is_pk/is_increment/is_required 等元数据列在 SQLite 需用 PRAGMA 补齐）、纯后台→**AI Loop 底座**。
-- **Go 生态有成熟先例**（go-admin / gin-vue-admin），不必自研轮子，**借鉴其 admin/system/generator 分层，差异化地加 loop 引擎层**。
+- **可择需借鉴**：模块边界、RBAC、元数据生成、日志诊断等成熟实践；只有具体产品需求出现时才引入，不预设成模板必选项。
+- **当前模板取舍**：保留显式工程结构和 SQLite 基础，避免复制若依的整套固定后台模块与代码生成器。- **保留的研究启示**：模块边界、元数据检视、权限与生成器都是可按真实需求评估的能力，不代表要作为模板预装模块。
 
 ---
 

@@ -1,2 +1,11 @@
 bin/
+frontend/node_modules/
+infra/web/public/build/assets/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+frontend/*.tsbuildinfo
+frontend/node_modules/.tmp/
+frontend/vite.config.js
+frontend/vite.config.d.ts
 *.logdata/

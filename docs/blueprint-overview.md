@@ -18,7 +18,7 @@
 
 ## 一、一句话蓝图
 
-> **搭一个 agent 控制监管平台** —— 平台核心在 `.pi/`（TypeScript，Pi 插件），监管 agent 干活全过程。`framework/`（Go + HTMX + SQLite）是可选的应用项目骨架模板，被平台监管，不是平台本身。人写循环，AI 干活，做得完、不停工、不跑偏。
+> **搭一个 agent 控制监管平台** —— 平台核心在 `.pi/`（TypeScript，Pi 插件），监管 agent 干活全过程。`framework/`（React + TypeScript + Go + SQLite）是可选的应用项目骨架模板，被平台监管，不是平台本身。人写循环，AI 干活，做得完、不停工、不跑偏。
 
 ---
 
@@ -140,7 +140,7 @@ Skills 体系演进（V1 胖 skill → V4 瘦协议）：
 
 四个判断其实是同一件事（最小化"第二层含义"）：
 - 最直观（无魔术）→ 长期最可维护（显式性复利）→ 最容易让 AI 看懂（推理距离最短）
-- **Go 全栈覆盖**：从 syscall 到 agent 编排到 CLI，同一个类型系统、同一个二进制，无语言切换
+- **Go 后端覆盖**：服务端 API、业务编排与 CLI 可用同一语言和工具链；前端界面使用 React + TypeScript。
 
 ### 4.2 推荐技术栈
 
@@ -153,7 +153,7 @@ Skills 体系演进（V1 胖 skill → V4 瘦协议）：
 | Worker Pool | goroutine + channel |
 | CLI | cobra / flag |
 | 构建 | Makefile（`make build/run/clean`）|
-| 前端 | Go + templ + HTMX 2.x + daisyUI + SSE（天生 SSR，零 npm，单一二进制）|
+| 前端 | React + TypeScript + Vite（开发构建）；Go 同源托管静态文件与 JSON API |
 
 **Go 标准库就能做的事**：ticker 定时循环、goroutine worker pool、结构体 + 序列化做状态持久化。标准库 + 少量第三方包即可，不需要引入大量框架。
 
@@ -165,7 +165,7 @@ Skills 体系演进（V1 胖 skill → V4 瘦协议）：
 
 **framework/ 是可选的目标工程骨架。** 平台不依赖它，平台能监管任何项目。
 
-用 Go 做模板的理由：单一二进制、显式无魔术、AI 友好（推理距离短）、嵌入式 SQLite 零运维。
+Go 后端作为模板服务端的理由：显式、工具链简单、SQLite 集成轻量；React + TypeScript 负责浏览器 UI。
 
 用其他语言的模板也完全可以：TS/Python/Rust 骨架同样被 `.pi/` 平台监管。模板选择与被监管的工程无关。
 
@@ -183,7 +183,7 @@ Skills 体系演进（V1 胖 skill → V4 瘦协议）：
 1. **Spec 格式**：YAML/JSON 结构定义（goal/scope/constraints/tasks/verify/prior-decisions）
 2. **loop-engine 扩展完善**：`.pi/extensions/`——工具门禁 / 上下文锁 / 输出契约的 Pi 插件实现（核心载体）
 3. **DaemonServer**：watchdog 机制，TCP socket 通信，事件驱动（可选，在 Go 模板层或独立进程）
-4. **应用模板骨架完善**：`framework/` 的 Go/HTMX/SQLite 骨架，被平台监管
+4. **应用模板骨架完善**：`framework/` 的 React + Go + SQLite 骨架，被平台监管
 
 ### 落地边界（不可混淆）
 - **编排层（主线）**：纯函数，无副作用，只读 spec 和摘要状态
@@ -215,14 +215,14 @@ Spec（单一真相源）
 | 决策点 | 结论 |
 |--------|------|
 | 平台语言 | **TypeScript**（Pi 插件） |
-| 模板语言 | **Go**（可选应用骨架） |
-| 前端（模板） | HTMX + daisyUI + templ（SSR，零 npm）|
-| 存储（模板） | SQLite / BadgerDB |
+| 模板技术栈 | **React + TypeScript（前端）、Go（后端）、SQLite（存储）** |
+| 前端（模板） | React + TypeScript + Vite；Go JSON API + 同源静态资源 |
+| 存储（模板） | SQLite |
 | 通信协议 | STATUS.md / Spec 文件（文本即协议）|
 | 编排方式 | 事件驱动，不轮询 |
 | Loop 结构 | 对证循环（写审分家）+ 工作间并发 |
 | 约束实现 | 门禁 / 契约 / 锁，代码强制非提示 |
 | 数据源真相 | spec（YAML/表格即源码）|
 | **平台载体** | **Pi 插件（TS）**——`.pi/` 目录，非从零写框架 |
-| **"TS vs Go"** | **平台 = TS（.pi/），模板 = Go（framework/），两者无关** |
+| **"TS vs Go"** | **平台插件 = TS；模板 = React/TS 前端 + Go 后端 + SQLite** |
 | 架构哲学 | 反魔法：显式、无第二层含义 |

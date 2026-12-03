@@ -12,7 +12,7 @@ allowed-tools: read subagent
 ## 回归（前置，必须最先做）
 先读 `.pi/plan/<name>.md` 的 **`Original Request`**（用户原始需求）与 `Goal/Scope`。
 确认：本次探索要探的，确实落在原始需求边界内。边界外的探索直接停。
-同时读 `framework/RULES.md`（技术栈规则：Go/htmx/SQLite），作为评估"现有代码是否支持"的技术准绳。
+同时读 `framework/RULES.md`（技术栈规则：React + Go + SQLite），作为评估"现有代码是否支持"的技术准绳。
 读账本：`runstate_get`（name=<name>, expectStage=plan；缺失则 `RESULT: NO_RUN_STATE`）。
 
 ## 工作流

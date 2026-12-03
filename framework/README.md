@@ -1,69 +1,81 @@
-# framework — Go 应用项目模板
+# framework — React + Go + SQLite 应用模板
 
-按《分形解耦架构》组织的工程骨架。三层职责边界清晰，配合契约与 SPEC。
-
-> 注意：`framework/` 是被平台监管的**应用项目模板**，不是平台本身。平台核心在 `.pi/`（TypeScript / Pi 插件）。
-> **技术栈规则在 `framework/RULES.md`**（Go/htmx/SQLite 唯一权威源），Agent 动手前先读它；本文件只讲结构。
+这是被 `.pi/` 开发流程监管的目标工程模板，不是 DSH Loop 平台本身。
+默认技术栈固定为 **React + TypeScript + Vite、Go、SQLite**：前端负责交互，Go 提供 HTTP/JSON API 与业务组装，SQLite 提供轻量持久化。
 
 ## 结构
 
 ```
 framework/
-├── go.mod                     module: pi-loop-harness/framework
-├── Makefile                   build / run / test / vet / clean
-├── business/                  第一层：业务函数目录（系统心脏）
-│   ├── hello/                  示例业务域（纯函数，零技术依赖）
-│   │   ├── greet.go            文件名＝函数名
-│   │   └── greet_test.go       同目录验证
-│   └── msgwall/                留言板示例业务域（表单→持久化的完整写路径）
-│       ├── msg.go              校验/构造/展示形状（纯函数）
-│       └── msg_test.go
-├── infra/                     第二层：基础设施目录（工具箱，无业务）
-│   ├── data/                   sqlite 连接/建表/读写
-│   └── web/templates/         html/template 页面 + HTMX 片段
-├── glue/                      第三层：胶水层（组装车间，无业务无工具）
-│   ├── interfaces/            契约文件（只声明形状，不写实现）
-│   │   ├── business/hello.go  业务契约
-│   │   ├── business/msgwall.go
-│   │   └── infra/store.go     基础设施契约
-│   ├── assembly/              组装：routes(http) + middleware + main（接线+启动）
-│   ├── process/               启动/停止/健康检查脚本
-│   └── deploy/                Dockerfile + docker-compose.yml
-└── spec/                      SPEC 文档目录（对齐 Agent 生成，冻结后只读；指引见下）
+├── frontend/                 React + TypeScript + Vite 前端
+│   ├── src/                  页面、组件、API 调用与样式
+│   └── vite.config.ts        开发代理与 Go 静态资源输出配置
+├── business/                 业务规则（纯 Go 函数）
+│   ├── hello/                问候示例
+│   └── msgwall/              留言板校验与展示形状
+├── infra/                    基础设施
+│   ├── data/                 SQLite 连接、迁移、读写
+│   └── web/                  embed React 构建产物并提供静态文件
+├── glue/                     组装层
+│   ├── interfaces/           冻结契约
+│   ├── assembly/             HTTP 路由、中间件、main
+│   ├── process/              启停与健康检查脚本
+│   └── deploy/               Docker 开发镜像配置
+├── spec/                     SPEC 文档指引
+└── RULES.md                  本模板的唯一技术规则源
 ```
 
-## 分层铁律
+## 开发
 
-1. **业务目录**：只放业务函数，一个文件一个函数，`文件名=函数名`。不 import 外部库、不碰 HTTP、不碰 DB。
-2. **基础设施目录**：无逻辑，只放可复用技术函数。造新轮子前先 grep 这里。
-3. **胶水层**：`interfaces/` 合同约（对齐 SPEC 生成，冻结只读）；`assembly/` 显式组装依赖。业务不知道它会被怎么用。
-4. **业务函数不感知使用方式**：被组装成 HTTP 端点 / 定时任务 / 主程序，改法只动胶水层。
-
-## 命令
+先安装前端依赖，然后分别运行 Go API 与 Vite：
 
 ```bash
-make build     # 编译 glue/assembly → bin/harnessd
-make run       # 编译 + 启动（默认 :8100）
-make test      # 全部单元测试（business/ 各域）
-make vet       # 静态检查
-glue/process/start.sh / stop.sh / health.sh   # 进程管理
-docker compose -f glue/deploy/docker-compose.yml up   # 容器化
+make -C framework frontend-install
+make -C framework run                 # Go API，默认 :8100
+pnpm --dir framework/frontend dev     # React 开发服务器，默认 :5173
 ```
 
-## 冒烟
+Vite 默认将 `/api` 代理到 `http://localhost:8100`，端口冲突时可为每个 worktree 设置 `FRAMEWORK_DEV_PORT` 与 `FRAMEWORK_API_TARGET`。前端构建产物写入 `infra/web/public/build/`，由 Go 的 `embed` 嵌入二进制。
 
 ```bash
-curl localhost:8100/              # hello 页面（htmx 问候 + Alpine 折叠）
-curl localhost:8100/api/greet     # hello HTMX 片段（计数递增）
-curl localhost:8100/api/count     # 计数
-curl localhost:8100/msgwall       # 留言板页面（全栈 hello world：表单→SQLite→htmx 局部刷新）
-curl -X POST -d 'author=张三&body=你好' localhost:8100/msgwall/new   # 发留言（返回列表片段）
+make -C framework frontend-typecheck
+make -C framework frontend-build
+make -C framework build
+make -C framework test
+make -C framework vet
 ```
 
-## 留意点
+## 并行开发隔离
 
-- 契约只存形状，实现放 `assembly/`（编译期断言 `var _ infra.Store = ...` 兜底）
-- 新增业务：`business/<域>/<函数>.go` → `glue/interfaces/business/` 加契约 → `assembly/` 接路由
-- **hx 片段与页面**：页面模板（如 `msgwall.html`）用 `{{template "msg-list.html" .}}` 嵌入列表；htmx 端点（`/msgwall/new`）只返回片段模板，`hx-target` 就地替换——数据永远由 Go 渲染
-- **错误路径**：htmx 对 4xx/5xx 默认不 swap 片段，表单校验失败用 `200 + HX-Retarget: #msg-error`（见 `MsgwallSubmit`）
-- **中间件**：`glue/assembly/middleware.go` 提供 `loggingMiddleware`（请求日志）与 `recoveryMiddleware`（panic 兜底），`main()` 里以 `recovery(logging(mux))` 包住
+每个并行任务使用独立 Git worktree；在各自 worktree 中启动开发容器，可隔离 Go/Node 依赖、容器环境和 SQLite 文件。宿主机端口需要错开。下面示例启动独立 Go 容器，再让 React HMR 代理到该容器：
+
+```bash
+COMPOSE_PROJECT_NAME=task-a FRAMEWORK_PORT=18101 docker compose -f glue/deploy/docker-compose.yml up --build
+FRAMEWORK_DEV_PORT=5174 FRAMEWORK_API_TARGET=http://localhost:18101 pnpm --dir frontend dev
+```
+
+不设置 `FRAMEWORK_PORT` 时使用 8100。每个 worktree 内的 `data/` 是该任务自己的 SQLite 数据，不要让并行任务共享同一数据目录。
+
+## API 示例
+
+```bash
+curl http://localhost:8100/api/greet
+curl -X POST http://localhost:8100/api/greet
+curl http://localhost:8100/api/count
+curl http://localhost:8100/api/messages
+curl -X POST http://localhost:8100/api/messages \
+  -H 'Content-Type: application/json' \
+  -d '{"author":"张三","body":"你好"}'
+```
+
+## SQLite
+
+默认数据库为 `data/harnessd.db`，可通过 `HARNESSD_DB` 覆盖。每个并行 worktree 或开发容器使用自己的数据文件；不要求共享数据库服务。迁移集中在 `infra/data/migrate.go`，读写使用参数化 SQL。
+
+## 约束
+
+- React 只通过 `/api/*` 与 Go 通信，不把数据库访问逻辑放进前端。
+- Go handler 只做协议适配、调用业务与基础设施，不把业务规则塞进路由。
+- 业务规则放 `business/`，不依赖 HTTP、SQLite 或 React。
+- 不预装 UI 框架、ORM 或通用业务模块；按项目需求增加依赖。
+- `glue/interfaces/` 是契约锚点，冻结后由流程管理，不在实现任务中随意改动。

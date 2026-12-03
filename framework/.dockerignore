@@ -1,0 +1,10 @@
+frontend/node_modules
+frontend/*/node_modules
+bin
+data
+.pi
+.worktrees
+.git
+*.db
+*.db-shm
+*.db-wal

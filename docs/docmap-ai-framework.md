@@ -24,7 +24,7 @@
 
 | 文档 | 位置 | 核心内容 |
 |------|------|---------|
-| **AI 循环工程 Go 技术选型** | `~/文档/todo/AI循环工程Go技术选型.md` | 完整方法论（Loop Engineering、Spec-Driven、约束工程）+ Go 全栈选型 + HTMX/daisyUI 前端 | 
+| **AI 循环工程 Go 技术选型** | `~/文档/todo/AI循环工程Go技术选型.md` | 历史方法论与旧模板技术选型材料；当前默认模板以 `framework/RULES.md` 为准 |
 | **Makefile vs go run** | `~/文档/todo/make-vs-go-run-comparison.md` | Go 构建用 Makefile 的论证 | 
 
 ## 三、C 类：历史参考资产（旧归档）

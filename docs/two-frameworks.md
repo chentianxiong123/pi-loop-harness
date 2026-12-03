@@ -78,13 +78,14 @@ Pi = `@earendil-works/pi-coding-agent`（本机 `pi 0.84.2`，数据 `~/.pi/agen
 
 ---
 
-## 3. 应用模板：`framework/`（Go）
+## 3. 应用模板：`framework/`（React + Go）
 
 **framework/ 是被平台监管的目标工程骨架模板。** 它不是平台的一部分，平台不依赖它。
 
-- 提供开箱即用的工程骨架：数据库、配置、API 壳、部署形态、通用 CRUD/权限底座
-- 技术选型：**GO + SQLite + HTMX + Alpine.js**（+ daisyUI + SSE）
-- 单一二进制，零 npm，零构建，SSR，事件驱动
+- 提供最小工程起点：React 前端、Go JSON API、SQLite 持久化与构建测试脚本；业务模块按需求添加。
+- 技术选型：**React + TypeScript + Vite + Go + SQLite**
+- React 通过同源 JSON API 调用 Go；Go 提供业务组装、静态文件托管与 SQLite 持久化。
+- Docker 用来隔离并行开发工作区，每个 worktree 使用独立端口、依赖与数据库文件。
 
 你可以用 `framework/` 作为目标工程的起点，也可以不用——换任何其他骨架。平台的 `.pi/` 流水线能监管任何项目，不限于 Go。
 

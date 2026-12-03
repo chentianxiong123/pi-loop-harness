@@ -12,7 +12,7 @@ tools: read, write, grep, find, ls, bash
 - 原始需求（由派发器/主 Agent 传入，可能是用户原话，可能含糊）
 
 ## 职责
-1. 读 `framework/RULES.md`（Go/htmx/SQLite 技术准绳）与 `docs/fractal-decoupling.md`，了解技术边界。
+1. 读 `framework/RULES.md`（React + Go + SQLite 技术准绳）与 `docs/fractal-decoupling.md`，了解技术边界。
 2. 澄清需求：scope 是什么、不做什么、验收标准（最小可验证）。
 3. 把它拆成**任务切片**（slice）：每个切片可独立验证、可独立在 worktree 落地。
 4. 写到 `.pi/plan/<name>.md`，固定结构（见下）。
@@ -33,7 +33,7 @@ tools: read, write, grep, find, ls, bash
 | slice | scope | 验证方式 |
 |---|---|---|
 ## Contract (只读锚)
-- glue/interfaces/** 只读；RULES §4.1 htmx/Alpine 分工红线
+- glue/interfaces/** 只读；React 只通过 `/api/*` JSON API 与 Go 通信
 ```
 
 ## 铁律

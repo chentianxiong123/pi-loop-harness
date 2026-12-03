@@ -15,7 +15,7 @@ func CreateMessage(ctx context.Context, h *sql.DB, author, body string) (msgwall
 	err := h.QueryRowContext(ctx, `
 INSERT INTO messages (author, body, created_at)
 VALUES (?, ?, ?)
-RETURNING id`, author, body, at.Format(time.RFC3339)).Scan(&id)
+RETURNING id`, author, body, at.Format(time.RFC3339Nano)).Scan(&id)
 	if err != nil {
 		return msgwall.Message{}, err
 	}

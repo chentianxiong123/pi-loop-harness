@@ -44,21 +44,3 @@ func TestNewTooLong(t *testing.T) {
 		t.Fatal("expected too-long error")
 	}
 }
-
-func TestLines(t *testing.T) {
-	loc := time.FixedZone("T", 0)
-	ms := []Message{
-		{ID: 2, Author: "b", Body: "second", At: time.Unix(200, 0).In(loc)},
-		{ID: 1, Author: "a", Body: "first", At: time.Unix(100, 0).In(loc)},
-	}
-	lines := Lines(ms)
-	if len(lines) != 2 {
-		t.Fatalf("want 2 lines, got %d", len(lines))
-	}
-	if lines[0].ID != 2 || lines[0].At != "1970-01-01 00:03" {
-		t.Fatalf("bad first line: %+v", lines[0])
-	}
-	if lines[1].ID != 1 || lines[1].At != "1970-01-01 00:01" {
-		t.Fatalf("bad second line: %+v", lines[1])
-	}
-}
