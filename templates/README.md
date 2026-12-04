@@ -1,28 +1,12 @@
-# 模板清单与项目创建
+# 上游项目初始化
 
-两套源码放在本仓库同级的独立 Git 仓库，harness 只保存清单、固定提交与可选创建入口。GitHub 仓库为 chentianxiong123/pi-loop-template-gin 与 chentianxiong123/pi-loop-template-wails，均为私有仓库，需要对应访问权限。
+当前不维护或发行自有 Gin / Wails 应用模板，也不要求平台 CLI。agent 在平台仓库外创建目标项目，使用上游原生工具初始化，目标项目自行维护源码与 Git 历史。
 
-模板是已验证的参考实现。目标项目也可以由 agent 直接调用上游工具初始化；不要求使用自建 CLI 或模板脚本。
+- Wails：安装明确版本的官方 Wails 3 CLI，使用 wails3 init 选择 React 模板。
+- Gin：使用 go mod init 创建模块，添加明确版本的 Gin；前端按需使用 Vite 官方生成器。
+- GORM / SQLite：按实际需求加入依赖、迁移和验证，不从平台强制注入业务示例。
+- 已有项目：读取项目的构建、测试和运行约定，直接接入开发流程。
 
-| ID | 本机源码仓库 | 技术栈 |
-|---|---|---|
-| gin | ../pi-loop-template-gin | React / Gin / GORM / SQLite |
-| wails | ../pi-loop-template-wails | React / Wails 3 / GORM / SQLite |
+实际命令和可用模板以所选版本的上游文档或 CLI 帮助为准。初始化时记录版本、参数和项目命令，并验证安装、构建、测试与运行。平台的重点是环境、任务状态、验证、失败恢复和通知。
 
-```sh
-# 首次准备同级模板源码；在 harness 的父目录执行
-gh repo clone chentianxiong123/pi-loop-template-gin
-gh repo clone chentianxiong123/pi-loop-template-wails
-cd pi-loop-harness
-python3 scripts/templates.py list
-python3 scripts/templates.py create gin /path/to/my-web-project
-python3 scripts/templates.py create wails /path/to/my-desktop-project
-python3 scripts/templates.py run /path/to/my-web-project install
-python3 scripts/templates.py run /path/to/my-web-project check
-```
-
-create 使用 catalog.json 固定的提交创建独立 Git 仓库，保留模板历史并移除模板 origin，避免把业务代码推回模板。已有目标目录会拒绝覆盖。未提交的本地文件、数据库和依赖目录不会被带入。
-
-run 读取目标项目 project.json 的命令数组，在项目目录执行并保留退出码，支持 install、dev、check、test、build、smoke。具体实现由模板维护。
-
-清单的 source 仍引用同级本机仓库，repository 字段记录 GitHub 来源。迁移到另一台机器时先用 gh 准备模板仓库及所列提交；创建脚本尚未实现自动下载、缓存或升级。原 framework/ 保留旧示例与现有 framework/.pi/ 流程，旧流程的硬编码仍需后续迁移。
+2026-12-04 已撤销独立模板仓库方案，删除两个新建的 GitHub 模板仓库，移除模板清单、创建脚本及依赖它们的测试。早期实验见[历史验证记录](../docs/2026-12-03-模板搭建与验证.md)，开发镜像配方继续保留在 [environments/](../environments/README.md)。

@@ -1,6 +1,6 @@
 # framework 技术栈规则
 
-> 状态（2026-12-03）：本文件只约束保留的旧 `framework/` 示例。Gin / Wails 3 新模板使用 GORM + SQLite，已放在同级独立仓库，入口见[模板清单](../templates/README.md)，以各自 README 与 AGENTS 为实现规则。旧分层及直接 SQL 约束不应用到新项目。跨模板方向见[开发决策](../docs/2026-12-03-pi-loop-harness-开发理念与模板选型.md)。
+> 状态（2026-12-04）：本文件只约束保留的旧 `framework/` 示例。Gin / Wails 3 新项目按[上游工具初始化](../templates/README.md)，优先 GORM + SQLite，不依赖自有模板仓库。旧分层及直接 SQL 约束不应用到新项目。最新边界见[平台决策](../docs/2026-12-04-平台定位与初始化边界.md)。
 
 本文件是 `framework/` 当前实现的技术规则源，适用范围见上方状态说明。所有 Agent 在调查、规划、实现、复测和冒烟前都必须读取它。
 
