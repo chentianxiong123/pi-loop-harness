@@ -1,5 +1,7 @@
 # framework — React + Go + SQLite 应用模板
 
+> 状态（2026-12-03）：本文描述保留的旧 `net/http` + 直接 SQL 示例。Gin / Wails 3 新模板已在同级独立仓库搭建，GORM + SQLite 用于新模板，入口见[模板清单](../templates/README.md)。现有开发流程仍在本目录 `.pi/`；下文“不预装 ORM”等约束只适用于旧示例。项目理念见[开发决策](../docs/2026-12-03-pi-loop-harness-开发理念与模板选型.md)。
+
 这是被 `.pi/` 开发流程监管的目标工程模板，不是 DSH Loop 平台本身。
 默认技术栈固定为 **React + TypeScript + Vite、Go、SQLite**：前端负责交互，Go 提供 HTTP/JSON API 与业务组装，SQLite 提供轻量持久化。
 

@@ -1,6 +1,23 @@
-# AGENTS.md — pi-loop-harness（二开基座模板）
+# AGENTS.md — pi-loop-harness（自主开发平台）
 
-这是一个**二开基座模板**。克隆后，把 Pi 的项目目录指向本仓库即可。
+## 平台定位与初始化边界（2026-12-04）
+
+- 本项目以 pi、dsh 等 agent 为执行基座，目标是长期自主开发、人类接收必要通知并验收。核心工作是任务状态、验证、失败恢复和避免无效循环。
+- 知识库、参考库、前端克隆和多 agent 协作为执行闭环提供能力；已有独立组件不要求复制进本仓库。
+- 不要求自建 CLI，也不要求所有目标项目从自有模板创建。agent 可调用固定版本的上游工具初始化项目；平台负责记录来源、环境和验收结果。
+- 现有 Gin / Wails 模板与 scripts/templates.py 是可选的已验证参考实现，不是平台接入门槛。仓库名称和目录重组尚未实施。
+- 最新讨论见[平台定位与初始化边界](docs/2026-12-04-平台定位与初始化边界.md)。
+
+## 当前开发方向（2026-12-03）
+
+- 开发理念、已定选型与迁移计划见 [开发决策文档](docs/2026-12-03-pi-loop-harness-开发理念与模板选型.md)，文档入口见 [docs/README.md](docs/README.md)。
+- 已定两套模板：Gin Web／服务端、Wails 3 桌面客户端；共同默认 React + TypeScript + Vite、GORM + SQLite。
+- 新模板源码在同级独立仓库 `../pi-loop-template-gin` 与 `../pi-loop-template-wails`；入口见 [模板清单](templates/README.md)，通过 `python3 scripts/templates.py` 创建项目和执行项目声明的命令。
+- 当前 `framework/` 保留旧 `net/http` + 直接 SQL 示例与现有流程。新项目使用独立模板，开发镜像配方见 [environments/](environments/README.md)。
+- `framework/RULES.md` 描述当前实现约束；模板迁移时同步更新。旧三层目录、每函数一文件等研究约定不自动成为新模板的固定要求。
+- 当前流程文件实际位于 `framework/.pi/`；下文 `.pi/` 路径按目标工程目录理解。
+
+以下说明描述保留在 `framework/` 中的旧工作流；尚未整体接入新独立模板。克隆后，把 Pi 的项目目录指向目标工程。
 `framework/` 的 React + Go + SQLite 骨架是你的业务代码起点；`.pi/` 里的
 skills + 扩展是开发流程层，随仓库就位，信任一次后用 `/skill:name` 直接调用。
 
@@ -58,8 +75,8 @@ skills + 扩展是开发流程层，随仓库就位，信任一次后用 `/skill
 
 ## 约定
 
-- 端口 8100；三层 business/infra/glue；契约在 `glue/interfaces/`（task-slice 生成，**冻结只读**）。
-- **技术栈规则**：`framework/RULES.md`（React + Go + SQLite 唯一权威源）。所有写代码的 Agent/skill（investigator/implementer/reviewer、环节 2–7）动手前必须先读它。修改只改这一个文件（维护说明见该文件文末《如何维护》）。
+- 旧 `framework/` 示例使用端口 8100、business/infra/glue；这些约定不约束独立模板。旧流程契约在 `glue/interfaces/`（task-slice 生成，**冻结只读**）。
+- **当前实现规则**：`framework/RULES.md`。所有写代码的 Agent/skill（investigator/implementer/reviewer、环节 2–7）动手前必须先读它。跨模板选型与迁移方向见上文开发决策文档；实现迁移时同步维护规则与使用说明。
 - `.worktrees/` 是 implementer 临时工作树，已被 gitignore。
 - 制品目录：`.pi/plan/` `.pi/feasibility/` `.pi/spec/` `.pi/tasks/` `.pi/smoke/`。账本在 `.pi/runs/`（gitignore）。
 - 信任：首次 `pi` 在仓库内运行会请求信任项目文件（或加 `-a` 一次），之后自动加载 `.pi/`。

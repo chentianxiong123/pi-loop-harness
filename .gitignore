@@ -4,6 +4,7 @@ dist/
 *.log
 .env
 .DS_Store
+__pycache__/
 
 # pi agent 运行时产物
 .pi/runs/

@@ -1,5 +1,7 @@
 # 应用模板选型研究：若依 × SpringBoot → Go
 
+> 历史选型研究。当前已定方案见[2026-12-03 开发决策](2026-12-03-pi-loop-harness-开发理念与模板选型.md)：Gin / Wails 3 两套模板，默认 GORM + SQLite。下文 `net/http`、默认不用 ORM 及若依模块映射保留为旧方案背景，不作为新模板要求。
+
 > 目的：为 `framework/` 搭建 Go 应用项目骨架（类比 SpringBoot / 若依）做选型研究。
 > 注意：`framework/` 是被平台监管的**应用模板**，不是平台本身。平台核心在 `.pi/`（TypeScript）。
 > 研究方式：SpringBoot 核心机制 + 若依结构拆解 + Go 生态对照。
