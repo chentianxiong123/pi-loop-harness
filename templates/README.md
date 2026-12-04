@@ -2,7 +2,7 @@
 
 当前不维护或发行自有 Gin / Wails 应用模板，也不要求平台 CLI。agent 在平台仓库外创建目标项目，使用上游原生工具初始化，目标项目自行维护源码与 Git 历史。
 
-执行入口是 [project-init skill](../skills/project-init/SKILL.md)：共用初始化、恢复与交接约定，分别按需读取 [Wails 3](../skills/project-init/references/wails3.md)、[Gin](../skills/project-init/references/gin.md)、[数据与环境](../skills/project-init/references/data-and-environment.md)。目标项目的[文档结构](../skills/project-init/references/project-docs.md)仍由 agent 创建并随代码维护。使用与实测记录见[开发文档](../docs/2026-12-04-项目初始化skill.md)。
+分流入口是 [project-init skill](../skills/project-init/SKILL.md)，负责识别产品类型并选择专项说明书；[Gin 项目初始化](../skills/gin-project-init/SKILL.md)和[Wails 3 项目初始化](../skills/wails3-project-init/SKILL.md)各自可单独调用。共用的数据/环境约定与目标项目[文档结构](../skills/project-init/references/project-docs.md)由专项 skill 按需读取，目标项目文档由 agent 创建并随代码维护。使用与实测记录见[开发文档](../docs/2026-12-04-项目初始化skill.md)。
 
 - Wails：安装明确版本的官方 Wails 3 CLI，使用 wails3 init 选择 React 模板。
 - Gin：使用 go mod init 创建模块，添加明确版本的 Gin；前端按需使用 Vite 官方生成器。

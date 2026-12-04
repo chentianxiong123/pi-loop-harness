@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wails 3 项目初始化"
+  short_description: "初始化并验收 Wails 3 跨平台桌面工程"
+  default_prompt: "使用 $wails3-project-init 按说明书初始化 Wails 3 桌面工程并分层验收。"

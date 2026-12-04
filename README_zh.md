@@ -12,7 +12,9 @@
 
 ## 仓库内容
 
-- `skills/project-init/` — Gin / Wails 项目初始化 skill，包含开发文档、验收与恢复约定；[使用说明](docs/2026-12-04-项目初始化skill.md)
+- `skills/project-init/` — project-init 负责识别目标并分流；[使用说明](docs/2026-12-04-项目初始化skill.md)
+- skills/gin-project-init/ — Gin 独立初始化说明书
+- skills/wails3-project-init/ — Wails 3 独立初始化说明书
 - `templates/README.md` — 上游初始化说明，不包含自有应用源码模板
 - `environments/` — Go / Node 公共开发镜像及 Wails 派生镜像
 - `framework/` — 保留的旧 React / Go / SQLite 示例

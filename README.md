@@ -12,7 +12,9 @@ See the [development decisions](docs/2026-12-03-pi-loop-harness-开发理念与�
 
 ## What is inside
 
-- `skills/project-init/` — AI instructions for upstream Gin / Wails initialization, project documentation, verification, and recovery
+- `skills/project-init/` — classify project intent and choose an initialization path
+- skills/gin-project-init/ — detailed Gin initialization manual
+- skills/wails3-project-init/ — detailed Wails 3 initialization manual
 - `templates/README.md` — upstream initialization guidance; no application source templates
 - `environments/` — shared Go / Node development image and Wails derivative
 - `framework/` — retained earlier React / Go / SQLite example

@@ -10,8 +10,8 @@
 
 ## 项目初始化 skill
 
-- 新建或接入 Gin / Wails 3 工程时，读取 [skills/project-init/SKILL.md](skills/project-init/SKILL.md)，再按需读取其中的参考说明。skill 源文件由本仓库版本化，不携带应用源码模板。
-- 上游工具生成目标工程；agent 补齐 README、AGENTS、开发说明和初始化验收记录。源码结构按目标需求确定，不强制沿用旧 business / infra / glue。
+- [project-init](skills/project-init/SKILL.md) 只识别用户要初始化的项目类型并分流；[Gin 专项说明书](skills/gin-project-init/SKILL.md) 与 [Wails 3 专项说明书](skills/wails3-project-init/SKILL.md) 可分别直接调用。
+- 专项 skill 调用上游工具生成目标工程；agent 补齐 README、AGENTS、开发说明和初始化验收记录。源码结构按目标需求确定，不强制沿用旧 business / infra / glue。
 - 调用方式、调查来源和实测范围见[项目初始化 skill 说明](docs/2026-12-04-项目初始化skill.md)。
 
 ## 技术选型与保留工作流
