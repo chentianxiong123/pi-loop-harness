@@ -8,6 +8,12 @@
 - 不发行自有 Gin / Wails 模板；两个人工创建的 GitHub 模板仓库已删除，自有模板创建脚本与清单已移除。技术选型仍可使用，按上游工具初始化项目。仓库名称和目录重组尚未实施。
 - 最新讨论见[平台定位与初始化边界](docs/2026-12-04-平台定位与初始化边界.md)。
 
+## 项目初始化 skill
+
+- 新建或接入 Gin / Wails 3 工程时，读取 [skills/project-init/SKILL.md](skills/project-init/SKILL.md)，再按需读取其中的参考说明。skill 源文件由本仓库版本化，不携带应用源码模板。
+- 上游工具生成目标工程；agent 补齐 README、AGENTS、开发说明和初始化验收记录。源码结构按目标需求确定，不强制沿用旧 business / infra / glue。
+- 调用方式、调查来源和实测范围见[项目初始化 skill 说明](docs/2026-12-04-项目初始化skill.md)。
+
 ## 技术选型与保留工作流
 
 - 开发理念、已定选型与迁移计划见 [开发决策文档](docs/2026-12-03-pi-loop-harness-开发理念与模板选型.md)，文档入口见 [docs/README.md](docs/README.md)。
